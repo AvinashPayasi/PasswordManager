@@ -1,20 +1,25 @@
 package com.passwordmanager;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.NotDirectoryException;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 
 public class Initializer {
 
-    public boolean initialize() throws SQLException{
+    public boolean initialize() throws SQLException, IOException {
 
         File file = new File(System.getProperty("user.home") + "/.password_manager");
 
-        if (file.exists() && file.isDirectory()) {
-            System.out.println(file.exists());
-            createTables();
-        } else if (!file.exists() || !file.isDirectory()) {
+        if (file.exists()){
+            if(file.isDirectory()) {
+                createTables();
+            }else{
+                throw new NotDirectoryException(System.getProperty("user.home")+"/.password_manager");
+            }
+        } else {
             file.mkdir();
             createTables();
             return true;
