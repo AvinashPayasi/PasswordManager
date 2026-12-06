@@ -2,10 +2,17 @@ package com.passwordmanager;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.FileSystems;
+import java.nio.file.Files;
 import java.nio.file.NotDirectoryException;
+import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.sql.*;
+import java.util.Set;
 
 public class Initializer {
+    private static final Set<PosixFilePermission> OWNER_ONLY = PosixFilePermissions.fromString("rwx------");
+    private static final Set<PosixFilePermission> OWNER_ONLY_READ_WRITE = PosixFilePermissions.fromString("rw-------");
 
     public boolean initialize() throws SQLException, IOException {
 
@@ -18,10 +25,20 @@ public class Initializer {
                 throw new NotDirectoryException(file.getPath());
             }
         } else {
-            file.mkdir();
+            if(supportsPosix()) {
+                System.out.println(supportsPosix());
+                Files.createDirectory(file.toPath(), PosixFilePermissions.asFileAttribute(OWNER_ONLY));
+            }else {
+                Files.createDirectory(file.toPath());
+            }
             createTables();
         }
+        Files.setPosixFilePermissions(file.toPath().resolve("password_manager.db"), OWNER_ONLY_READ_WRITE);
         return !isUserRegistered();  //true means no vault is registered yet
+    }
+
+    private boolean supportsPosix(){
+        return FileSystems.getDefault().supportedFileAttributeViews().contains("posix");
     }
 
     private void createTables() throws SQLException{
