@@ -26,14 +26,16 @@ public class Initializer {
             }
         } else {
             if(supportsPosix()) {
-                System.out.println(supportsPosix());
                 Files.createDirectory(file.toPath(), PosixFilePermissions.asFileAttribute(OWNER_ONLY));
             }else {
                 Files.createDirectory(file.toPath());
             }
             createTables();
         }
-        Files.setPosixFilePermissions(file.toPath().resolve("password_manager.db"), OWNER_ONLY_READ_WRITE);
+        if(supportsPosix()) {
+            Files.setPosixFilePermissions(file.toPath().resolve("password_manager.db"), OWNER_ONLY_READ_WRITE);
+            Files.setPosixFilePermissions(file.toPath(), OWNER_ONLY);
+        }
         return !isUserRegistered();  //true means no vault is registered yet
     }
 
