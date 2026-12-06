@@ -3,9 +3,7 @@ package com.passwordmanager;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.NotDirectoryException;
-import java.sql.Connection;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.*;
 
 public class Initializer {
 
@@ -17,14 +15,13 @@ public class Initializer {
             if(file.isDirectory()) {
                 createTables();
             }else{
-                throw new NotDirectoryException(System.getProperty("user.home")+"/.password_manager");
+                throw new NotDirectoryException(file.getPath());
             }
         } else {
             file.mkdir();
             createTables();
-            return true;
         }
-        return false;
+        return !isUserRegistered();  //true means no vault is registered yet
     }
 
     private void createTables() throws SQLException{
@@ -70,5 +67,20 @@ public class Initializer {
                     )""";
             statement.executeUpdate(query);
         }
+    }
+
+    private boolean isUserRegistered() throws SQLException{
+        try(Connection connection=DatabaseConfig.getConnection()){
+            try(Statement statement= connection.createStatement()){
+                String query="SELECT EXISTS(SELECT * FROM vault_meta)";
+                try(ResultSet resultSet= statement.executeQuery(query)){
+                    if(resultSet.next()){
+                        int value= resultSet.getInt(1);
+                        return value==1;
+                    }
+                }
+            }
+        }
+        return false;
     }
 }
