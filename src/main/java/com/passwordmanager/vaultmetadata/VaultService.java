@@ -6,12 +6,10 @@ import com.passwordmanager.dto.LogInRequest;
 import com.passwordmanager.dto.RegistrationRequest;
 import com.passwordmanager.exceptions.*;
 import com.passwordmanager.exceptions.translator.SQLExceptionTranslator;
-
 import java.security.MessageDigest;
 import java.sql.*;
 import java.time.Instant;
 import java.util.Arrays;
-import java.util.UUID;
 
 public class VaultService {
     private final VaultRepo vaultRepo;
@@ -35,9 +33,6 @@ public class VaultService {
             throw new InvalidEmailException("Enter valid email address.");
         }
         try(Connection connection = DatabaseConfig.getConnection()){
-            if (vaultRepo.checkUser(connection,registrationRequest.getEmail())) {
-                throw new UserAlreadyExistsException("Email already registered, try login instead");
-            }
             byte[] recoveryKey=cryptoService.genDataKey();
             byte[] dataKey=cryptoService.genDataKey();
             RegistrationDetails registrationDetails = cryptoService.createVaultMetaData(registrationRequest.getPassword(), dataKey ,recoveryKey);
@@ -49,7 +44,7 @@ public class VaultService {
     }
 
     public void saveVaultMetaData(Connection connection,String email, RegistrationDetails registrationDetails) throws SQLException{
-        vaultRepo.saveUser(connection, email, registrationDetails);
+        vaultRepo.saveUser(connection, registrationDetails);
         connection.commit();
     }
 
@@ -67,8 +62,6 @@ public class VaultService {
             if (!isUserVerified) {
                 throw new InvalidCredentialsException("Email or password is invalid.");
             }
-            loadCurrentUser(logInVerificationDetails.getUserId(), logInRequest.getPassword(), connection);
-            System.out.println("Welcome user with user id "+context.getCurrentUser().getUserId());
         }catch (SQLException sqlException){
             throw handler.translate(sqlException);
         }
@@ -102,25 +95,10 @@ public class VaultService {
         return false;
     }
 
-    private void loadCurrentUser(UUID userId, byte[] password, Connection connection) throws SQLException{
-        CurrentUserDetails currentUserDetails=vaultRepo.fetchCurrentUserDetails(connection, userId);
-        byte[] dataKey= cryptoService.getDataKey(password, currentUserDetails);
-        context.setCurrentUser(new CurrentUser(userId, dataKey));
-    }
-
     public String formatRecoveryKey(byte[] recoveryKey){
         String formattedRecoveryKey= RecoveryKeyFormatter.formatRecoveryKey(recoveryKey);
         Arrays.fill(recoveryKey, (byte)0);
         return formattedRecoveryKey;
-    }
-
-    public void verifyEmail(String email){
-        try(Connection connection=DatabaseConfig.getConnection()) {
-            UUID userID = vaultRepo.getUserID(connection, email);
-            context.setForgetPasswordSession(new ForgetPasswordSession(userID, email));
-        }catch (SQLException sqlException){
-            throw handler.translate(sqlException);
-        }
     }
 
     public void recoverDataKey(String displayKey) {
