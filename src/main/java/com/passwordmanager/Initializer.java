@@ -55,7 +55,7 @@ public class Initializer {
         try (Statement statement = connection.createStatement()) {
             String query = """
                     CREATE TABLE IF NOT EXISTS vault_meta(
-                        id SMALLINT NOT NULL UNIQUE CHECK(id=1),
+                        id SMALLINT NOT NULL UNIQUE CHECK(id=1) DEFAULT 1,
                         verification_secret_key BLOB NOT NULL CHECK(typeof(verification_secret_key) = 'blob' AND length(verification_secret_key) = 32),
                         verification_salt BLOB NOT NULL CHECK(typeof(verification_salt) = 'blob' AND length(verification_salt) = 32),
                         encryption_salt BLOB NOT NULL CHECK(typeof(encryption_salt) = 'blob' AND length(encryption_salt) = 32),
