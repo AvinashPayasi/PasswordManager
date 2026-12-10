@@ -77,12 +77,9 @@ public class Initializer {
             String query = """
                     CREATE TABLE IF NOT EXISTS credentials(
                         credential_id TEXT NOT NULL UNIQUE,
-                        meta_data BLOB NOT NULL,
-                        meta_data_iv BLOB NOT NULL CHECK(typeof(meta_data_iv) = 'blob' AND length(meta_data_iv) = 12),
-                        encrypted_password BLOB NOT NULL,
-                        password_iv BLOB NOT NULL CHECK(typeof(password_iv) = 'blob' AND length(password_iv) = 12),
-                        activity BLOB NOT NULL,
-                        activity_iv BLOB NOT NULL CHECK(typeof(activity_iv) = 'blob' AND length(activity_iv) = 12)
+                        meta_data_block TEXT NOT NULL,
+                        encrypted_password_block TEXT NOT NULL,
+                        activity_block TEXT NOT NULL
                     )""";
             statement.executeUpdate(query);
         }
