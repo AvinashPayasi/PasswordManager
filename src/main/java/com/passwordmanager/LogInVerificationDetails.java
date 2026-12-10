@@ -6,17 +6,17 @@ import java.util.Arrays;
 import java.util.UUID;
 
 public class LogInVerificationDetails {
-    private final UUID userID;
+    //private final UUID userID;
     private final byte[] verificationSecretKey;
     private final byte[] verificationSalt;
     private int failedLogInAttempts;
     private Instant lockedUntil;
 
-    public LogInVerificationDetails(UUID userID, byte[] verificationSecretKey, byte[] verificationSalt, int failedLogInAttempts, Timestamp lockedUntil){
-        this.userID = userID;
+    public LogInVerificationDetails(/*UUID userID,*/ byte[] verificationSecretKey, byte[] verificationSalt, int failedLogInAttempts,/* Timestamp*/ Instant lockedUntil){
+        //this.userID = userID;
         this.verificationSecretKey=verificationSecretKey;
         this.verificationSalt=verificationSalt;
-        this.lockedUntil=toInstant(lockedUntil);
+        this.lockedUntil=lockedUntil;/*toInstant(lockedUntil);*/
         this.failedLogInAttempts = failedLogInAttempts;
     }
 
@@ -28,9 +28,9 @@ public class LogInVerificationDetails {
         this.lockedUntil=lockedUntil;
     }*/
 
-    public UUID getUserId(){
+   /* public UUID getUserId(){
         return userID;
-    }
+    }*/
 
     public byte[] getVerificationSecretKey() {
         return verificationSecretKey;

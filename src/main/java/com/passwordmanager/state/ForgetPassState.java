@@ -19,7 +19,7 @@ public class ForgetPassState implements State{
 
     @Override
     public States execute() {
-        verifyEmail();
+        //verifyEmail();
         String displayKey = getDisplayKey();
         vaultService.recoverDataKey(displayKey);
         byte[] password = getNewPassword();
@@ -32,12 +32,12 @@ public class ForgetPassState implements State{
         return States.WELCOME;
     }
 
-    private void verifyEmail() {
+    /*private void verifyEmail() {
         System.out.print("Email: ");
         String email = context.getInputUtil().readLine();
         vaultService.verifyEmail(email);
 
-    }
+    }*/
 
     private String getDisplayKey(){
         System.out.print("Recovery Key: ");
