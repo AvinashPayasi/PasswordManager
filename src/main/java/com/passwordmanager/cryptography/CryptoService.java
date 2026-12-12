@@ -1,14 +1,14 @@
 package com.passwordmanager.cryptography;
 
 import com.passwordmanager.CurrentUserDetails;
-import com.passwordmanager.DataBlock;
+import com.passwordmanager.CipherDataBlock;
 import com.passwordmanager.exceptions.InternalServerError;
 import com.passwordmanager.exceptions.InvalidRecoveryKeyException;
 import com.passwordmanager.vaultmetadata.RegistrationDetails;
-
 import javax.crypto.AEADBadTagException;
 import java.security.GeneralSecurityException;
 import java.util.Arrays;
+import java.util.UUID;
 
 public class CryptoService {
     private final CryptoUtil cryptoUtil;
@@ -56,21 +56,21 @@ public class CryptoService {
         }
     }
 
-    public DataBlock encryptData(byte[] key, byte[] data) {
+    public CipherDataBlock encryptData(byte[] key, byte[] data) {
         try {
             byte[] iv = cryptoUtil.genIV();
             byte[] encryptedData = cryptoUtil.encryptData(key, data, iv);
             Arrays.fill(data, (byte) 0);
-            return new DataBlock(encryptedData, iv);
+            return new CipherDataBlock(encryptedData, iv);
         } catch (GeneralSecurityException generalSecurityException) {
             throw new InternalServerError("Something went wrong");
         }
     }
 
-    public byte[] decryptData(byte[] key, DataBlock dataBlock) {
+    public byte[] decryptData(byte[] key, CipherDataBlock cipherDataBlock) {
         try {
-            byte[] encryptedData = dataBlock.getData();
-            byte[] iv = dataBlock.getIV();
+            byte[] encryptedData = cipherDataBlock.getCipherText();
+            byte[] iv = cipherDataBlock.getIV();
             byte[] password = cryptoUtil.decryptData(key, encryptedData, iv);
             return password;
         } catch (AEADBadTagException aeadBadTagException) {
@@ -82,6 +82,46 @@ public class CryptoService {
            * Arrays.fill(key,(byte)0); //Causing Invalid Recovery Key Bug
            * }
            */
+    }
+
+    public String encryptDataV2(UUID credentialID, byte[] key, byte[] data, Column columnName){
+        try {
+            byte[] iv = cryptoUtil.genIV();
+            byte[] aad = generateAAD(credentialID, columnName);
+            byte[] encryptedData = cryptoUtil.encryptDataV2(key, data, iv, aad);
+            Arrays.fill(data, (byte) 0);
+            String encodedData = cryptoUtil.encodeData(iv, encryptedData);
+            return encodedData;
+        } catch (GeneralSecurityException generalSecurityException) {
+            throw new InternalServerError("Something went wrong");
+        }
+    }
+
+    public byte[] decryptDataV2(UUID credentialID, byte[] key, String encodedData, Column columnName){
+        CipherDataBlock cipherDataBlock = cryptoUtil.decodeData(encodedData);
+        try {
+            byte[] encryptedData = cipherDataBlock.getCipherText();
+            byte[] iv = cipherDataBlock.getIV();
+            byte[] aad = generateAAD(credentialID, columnName);
+            byte[] password = cryptoUtil.decryptDataV2(key, encryptedData, iv, aad);
+            return password;
+        } catch (AEADBadTagException aeadBadTagException) {
+            throw new InvalidRecoveryKeyException("Invalid Recovery Key");
+        } catch (GeneralSecurityException generalSecurityException) {
+            throw new InternalServerError("Something went wrong");
+        }
+    }
+
+    public byte[] generateAAD(UUID credentialID, Column columnName){
+        byte[] credentialID1 = credentialID.toString().getBytes();
+        byte[] column = columnName.toString().getBytes();
+
+        byte[] aad = new byte[credentialID1.length + column.length];
+
+        System.arraycopy(credentialID1, 0, aad, 0, credentialID1.length);
+        System.arraycopy(column, 0, aad, credentialID1.length, column.length);
+
+        return aad;
     }
 
 }
