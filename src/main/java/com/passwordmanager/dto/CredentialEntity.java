@@ -1,50 +1,33 @@
 package com.passwordmanager.dto;
 
-import com.passwordmanager.DataBlock;
 import java.util.UUID;
 
 public class CredentialEntity {
-    private final UUID userID;
-    private final String username;
-    private final String email;
-    private final String keyword;
-    private final String website;
-    private final DataBlock dataBlock;
+    private final UUID credentialID;
+    private final String metaData;
+    private final String passwordData;
+    private final String activityData;
 
-    public CredentialEntity(UUID userID, String username, String website, String email, String keyword, DataBlock dataBlock){
-        this.userID=userID;
-        this.username= username;
-        this.email=email;
-        this.website=website;
-        this.keyword=keyword;
-        this.dataBlock=dataBlock;
+    public CredentialEntity(UUID credentialID, String metaData, String passwordData, String activityData) {
+        this.credentialID = credentialID;
+        this.metaData = metaData;
+        this.passwordData = passwordData;
+        this.activityData = activityData;
     }
 
-    public UUID getUserID() {
-        return userID;
+    public UUID getCredentialID() {
+        return credentialID;
     }
 
-    public String getUsername() {
-        return username;
+    public String getMetaData() {
+        return metaData;
     }
 
-    public String getEmail() {
-        return email;
+    public String getPasswordData() {
+        return passwordData;
     }
 
-    public String getKeyword() {
-        return keyword;
-    }
-
-    public String getWebsite() {
-        return website;
-    }
-
-    public byte[] getEncryptedData(){
-        return dataBlock.getData();
-    }
-
-    public byte[] getDataIV(){
-        return dataBlock.getIV();
+    public String getActivityData() {
+        return activityData;
     }
 }
