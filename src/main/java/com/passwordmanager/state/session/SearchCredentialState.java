@@ -22,8 +22,9 @@ public class SearchCredentialState implements State {
 
     @Override
     public States execute() {
-        CredentialSession credentialSession=searchCredential();
-        explorer.explore(credentialSession);
+        System.out.println("Currently this feature is under maintenance. I am sorry for this");
+        /*CredentialSession credentialSession=searchCredential();
+        explorer.explore(credentialSession);*/
         return States.HOME;
     }
 
