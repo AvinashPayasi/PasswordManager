@@ -10,6 +10,7 @@ import com.passwordmanager.usercredentials.UserCredentialsService;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
 public class CredentialExplorer {
 
@@ -58,7 +59,7 @@ public class CredentialExplorer {
                     System.out.println("Enter correct value");
                     continue;
                 }
-                int credentialID=credentialSession.getCredentials().get(value-1).getCredentialID();
+                UUID credentialID=credentialSession.getCredentials().get(value-1).getCredentialID();
                 credentialSession.setCurrentCredentialID(credentialID);
                 break;
             } catch (NumberFormatException numberFormatException) {
@@ -67,7 +68,7 @@ public class CredentialExplorer {
         }
     }
 
-    private void fetchCredential(int credentialID){
+    private void fetchCredential(UUID credentialID){
         CredentialResponse credential=userCredentialsService.fetchUserCredential(credentialID);
         credentialSession.setCredential(credential);
         view=CredentialView.CREDENTIAL;

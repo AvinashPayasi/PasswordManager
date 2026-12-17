@@ -4,11 +4,12 @@ import com.passwordmanager.dto.CredentialResponse;
 import com.passwordmanager.dto.CredentialSummary;
 
 import java.util.List;
+import java.util.UUID;
 
 public class CredentialSession {
 
     private List<CredentialSummary> credentials;
-    private int currentCredentialID;
+    private UUID currentCredentialID;
     private CredentialResponse currentCredential;
     private ViewMode viewMode;
     private String searchedValue;
@@ -28,11 +29,11 @@ public class CredentialSession {
         return credentials;
     }
 
-    public int getCurrentCredentialID() {
+    public UUID getCurrentCredentialID() {
         return currentCredentialID;
     }
 
-    public void setCurrentCredentialID(int currentCredentialID) {
+    public void setCurrentCredentialID(UUID currentCredentialID) {
         this.currentCredentialID = currentCredentialID;
     }
 

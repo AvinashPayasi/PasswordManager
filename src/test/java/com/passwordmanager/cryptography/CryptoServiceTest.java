@@ -3,7 +3,7 @@ package com.passwordmanager.cryptography;
 import java.util.Arrays;
 
 import com.passwordmanager.CurrentUserDetails;
-import com.passwordmanager.DataBlock;
+import com.passwordmanager.CipherDataBlock;
 import com.passwordmanager.exceptions.InternalServerError;
 import com.passwordmanager.exceptions.InvalidRecoveryKeyException;
 import org.junit.jupiter.api.Test;
@@ -337,7 +337,7 @@ public class CryptoServiceTest {
         byte[] encryptedData=new byte[32];
         Arrays.fill(encryptedData, (byte)4);
 
-        DataBlock expectedDataBlock=new DataBlock(encryptedData, iv);
+        CipherDataBlock expectedCipherDataBlock =new CipherDataBlock(encryptedData, iv);
 
         when(cryptoUtil.genIV())
                 .thenReturn(iv);
@@ -345,10 +345,10 @@ public class CryptoServiceTest {
         when(cryptoUtil.encryptData(key, beforeData, iv))
                 .thenReturn(encryptedData);
 
-        DataBlock actualDataBlock=cryptoService.encryptData(key, beforeData);
+        CipherDataBlock actualCipherDataBlock =cryptoService.encryptData(key, beforeData);
 
-        assertArrayEquals(expectedDataBlock.getData(), actualDataBlock.getData());
-        assertArrayEquals(expectedDataBlock.getIV(), actualDataBlock.getIV());
+        assertArrayEquals(expectedCipherDataBlock.getCipherText(), actualCipherDataBlock.getCipherText());
+        assertArrayEquals(expectedCipherDataBlock.getIV(), actualCipherDataBlock.getIV());
 
         byte[] afterData=new byte[beforeData.length];
 
@@ -399,19 +399,19 @@ public class CryptoServiceTest {
         byte[] iv=new byte[12];
         Arrays.fill(iv,(byte)3);
 
-        DataBlock dataBlock=new DataBlock(data, iv);
+        CipherDataBlock cipherDataBlock =new CipherDataBlock(data, iv);
 
         byte[] expectedPassword=new byte[32];
         Arrays.fill(expectedPassword, (byte)4);
 
-        when(cryptoUtil.decryptData(key, dataBlock.getData(), dataBlock.getIV()))
+        when(cryptoUtil.decryptData(key, cipherDataBlock.getCipherText(), cipherDataBlock.getIV()))
                 .thenReturn(expectedPassword);
 
-        byte[] actualPassword=cryptoService.decryptData(key, dataBlock);
+        byte[] actualPassword=cryptoService.decryptData(key, cipherDataBlock);
 
         assertArrayEquals(expectedPassword, actualPassword);
 
-        verify(cryptoUtil).decryptData(key, dataBlock.getData(), dataBlock.getIV());
+        verify(cryptoUtil).decryptData(key, cipherDataBlock.getCipherText(), cipherDataBlock.getIV());
     }
 
     @Test
@@ -425,19 +425,19 @@ public class CryptoServiceTest {
         byte[] iv=new byte[12];
         Arrays.fill(iv,(byte)3);
 
-        DataBlock dataBlock=new DataBlock(data, iv);
+        CipherDataBlock cipherDataBlock =new CipherDataBlock(data, iv);
 
-        when(cryptoUtil.decryptData(key,dataBlock.getData(), dataBlock.getIV()))
+        when(cryptoUtil.decryptData(key, cipherDataBlock.getCipherText(), cipherDataBlock.getIV()))
                 .thenThrow(new AEADBadTagException());
 
         InvalidRecoveryKeyException exception=assertThrows(
                 InvalidRecoveryKeyException.class,
-                () -> cryptoService.decryptData(key, dataBlock)
+                () -> cryptoService.decryptData(key, cipherDataBlock)
         );
 
         assertEquals("Invalid Recovery Key", exception.getMessage());
 
-        verify(cryptoUtil).decryptData(key, dataBlock.getData(), dataBlock.getIV());
+        verify(cryptoUtil).decryptData(key, cipherDataBlock.getCipherText(), cipherDataBlock.getIV());
     }
 
     @Test
@@ -451,18 +451,18 @@ public class CryptoServiceTest {
         byte[] iv=new byte[12];
         Arrays.fill(iv,(byte)3);
 
-        DataBlock dataBlock=new DataBlock(data, iv);
+        CipherDataBlock cipherDataBlock =new CipherDataBlock(data, iv);
 
-        when(cryptoUtil.decryptData(key,dataBlock.getData(), dataBlock.getIV()))
+        when(cryptoUtil.decryptData(key, cipherDataBlock.getCipherText(), cipherDataBlock.getIV()))
                 .thenThrow(new GeneralSecurityException());
 
         InternalServerError exception=assertThrows(
                 InternalServerError.class,
-                () -> cryptoService.decryptData(key, dataBlock)
+                () -> cryptoService.decryptData(key, cipherDataBlock)
         );
 
         assertEquals("Something went wrong", exception.getMessage());
 
-        verify(cryptoUtil).decryptData(key, dataBlock.getData(), dataBlock.getIV());
+        verify(cryptoUtil).decryptData(key, cipherDataBlock.getCipherText(), cipherDataBlock.getIV());
     }
 }

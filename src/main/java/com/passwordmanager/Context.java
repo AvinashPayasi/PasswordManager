@@ -1,12 +1,10 @@
 package com.passwordmanager;
 
-import java.util.Scanner;
-
 public class Context {
 
     private final InputUtil inputUtil=new InputUtil();
     private final Terminal terminal=new Terminal();
-    private CurrentUser currentUser;
+    private Session session;
     private ForgetPasswordSession forgetPasswordSession;
 
     public InputUtil getInputUtil(){
@@ -17,12 +15,12 @@ public class Context {
         return terminal;
     }
 
-    public void setCurrentUser(CurrentUser currentUser){
-        this.currentUser=currentUser;
+    public void setCurrentUser(Session session){
+        this.session = session;
     }
 
-    public CurrentUser getCurrentUser() {
-        return currentUser;
+    public Session getCurrentUser() {
+        return session;
     }
 
     public void setForgetPasswordSession(ForgetPasswordSession forgetPasswordSession){
@@ -34,9 +32,9 @@ public class Context {
     }
 
     public void logOut(){
-        if(currentUser!=null) {
-            currentUser.destroy();
-            currentUser=null;
+        if(session !=null) {
+            session.destroy();
+            session =null;
         }
         if(forgetPasswordSession!=null) {
             forgetPasswordSession.destroy();

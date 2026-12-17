@@ -2,12 +2,19 @@ package com.passwordmanager.cryptography;
 
 import com.passwordmanager.CurrentUserDetails;
 import com.passwordmanager.CipherDataBlock;
+import com.passwordmanager.DataBlock.ActivityDataBlock;
+import com.passwordmanager.DataBlock.MetaDataBlock;
+import com.passwordmanager.dto.CredentialMetaBlock;
+import com.passwordmanager.dto.CredentialSummary;
+import com.passwordmanager.dto.CredentialResponse;
 import com.passwordmanager.exceptions.InternalServerError;
 import com.passwordmanager.exceptions.InvalidRecoveryKeyException;
 import com.passwordmanager.vaultmetadata.RegistrationDetails;
 import javax.crypto.AEADBadTagException;
 import java.security.GeneralSecurityException;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 
 public class CryptoService {
@@ -124,4 +131,21 @@ public class CryptoService {
         return aad;
     }
 
+    public List<CredentialSummary> decryptCredentialResult(byte[] key, List<CredentialMetaBlock> credentialMetaBlocks){
+        List<CredentialSummary> credentials = new ArrayList<>();
+        for( CredentialMetaBlock credentialMetaBlock : credentialMetaBlocks){
+            byte[] serializedData = decryptDataV2(credentialMetaBlock.getCredentialID(), key, credentialMetaBlock.getMetaData(), Column.META_DATA_BLOCK);
+            MetaDataBlock metaDataBlock = MetaDataBlock.deserialize(serializedData);
+            credentials.add(new CredentialSummary(credentialMetaBlock.getCredentialID(), metaDataBlock));
+        }
+        return credentials;
+    }
+
+    public CredentialResponse decryptCredentialBlock(byte[] key, CredentialMetaBlock credentialMetaBlock, String activityDataBlock){
+        byte[] serializedMetaData = decryptDataV2(credentialMetaBlock.getCredentialID(), key, credentialMetaBlock.getMetaData(), Column.META_DATA_BLOCK);
+        byte[] serializedActivityData = decryptDataV2(credentialMetaBlock.getCredentialID(), key, activityDataBlock, Column.ACTIVITY_BLOCK);
+        MetaDataBlock metaDataBlock = MetaDataBlock.deserialize(serializedMetaData);
+        ActivityDataBlock activityDataBlock1 = ActivityDataBlock.deserialize(serializedActivityData);
+        return new CredentialResponse(metaDataBlock, activityDataBlock1);
+    }
 }

@@ -1,7 +1,7 @@
 package com.passwordmanager.dto;
 
-import com.passwordmanager.DataBlock;
-
+import com.passwordmanager.DataBlock.ActivityDataBlock;
+import com.passwordmanager.DataBlock.MetaDataBlock;
 import java.time.Instant;
 
 public class CredentialResponse {
@@ -11,15 +11,15 @@ public class CredentialResponse {
     private final String website;
     private final String keyword;
     private final Instant createdAt;
-    private final Instant updatedAt;
+    private final Instant lastUpdated;
 
-    public CredentialResponse(String username, String email, String website, String keyword, Instant createdAt, Instant updatedAt){
-        this.username=username;
-        this.email=email;
-        this.website=website;
-        this.keyword=keyword;
-        this.createdAt=createdAt;
-        this.updatedAt=updatedAt;
+    public CredentialResponse(MetaDataBlock metaDataBlock, ActivityDataBlock activityDataBlock){
+        this.username = metaDataBlock.getUsername();
+        this.email = metaDataBlock.getEmail();
+        this.website = metaDataBlock.getWebsite();
+        this.keyword = metaDataBlock.getKeyword();
+        this.createdAt = activityDataBlock.getCreatedAt();
+        this.lastUpdated = activityDataBlock.getLastUpdated();
     }
 
     public String getUsername(){
@@ -42,8 +42,8 @@ public class CredentialResponse {
         return createdAt;
     }
 
-    public Instant getUpdatedAt(){
-        return updatedAt;
+    public Instant getLastUpdated(){
+        return lastUpdated;
     }
 
 

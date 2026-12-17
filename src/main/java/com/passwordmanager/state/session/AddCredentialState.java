@@ -2,6 +2,8 @@ package com.passwordmanager.state.session;
 
 import com.passwordmanager.AddCredentialRequest;
 import com.passwordmanager.Context;
+import com.passwordmanager.DataBlock.ActivityDataBlock;
+import com.passwordmanager.DataBlock.MetaDataBlock;
 import com.passwordmanager.Style;
 import com.passwordmanager.state.ExitState;
 import com.passwordmanager.state.State;
@@ -20,10 +22,10 @@ public class AddCredentialState implements State {
 
     @Override
     public States execute(){
-        if(context.getCurrentUser().isSessionNonExpired()) {
+        //if(context.getCurrentUser().isSessionNonExpired()) {
             return interactiveMenu();
-        }
-        return States.EXIT;
+        //}
+        //return States.EXIT;
     }
 
     private States interactiveMenu(){
@@ -37,8 +39,8 @@ public class AddCredentialState implements State {
         byte[] password=context.getTerminal().readPasswordBytes();
         System.out.print("Keyword: ");
         String keyword=context.getInputUtil().readLine();
-        AddCredentialRequest addCredentialRequest=new AddCredentialRequest(website, username, email, password, keyword);
-        userCredentialsService.saveUserCredentials(context.getCurrentUser().getUserId(), context.getCurrentUser().getDataKey(), addCredentialRequest);
+        MetaDataBlock metaDataBlock = new MetaDataBlock(username, email, keyword, website);
+        userCredentialsService.saveUserCredentials(metaDataBlock, password);
         return States.HOME;
     }
 }

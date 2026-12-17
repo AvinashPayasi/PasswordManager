@@ -75,7 +75,7 @@ class ConsoleFormatterTest {
     void formatCredentialShouldPrintAllValues(){
         Instant createdAt=Instant.parse("2026-10-21T17:43:34Z");
         Instant updatedAt=Instant.parse("2026-10-22T17:43:34Z");
-        CredentialResponse credentialResponse=new CredentialResponse(
+        CredentialResponse credentialResponse =new CredentialResponse(
                 "test", "test@passwordmanager.com", "www.test.com/authentication", "test", createdAt, updatedAt
         );
         ConsoleFormatter.formatCredential(credentialResponse);
@@ -93,7 +93,7 @@ class ConsoleFormatterTest {
     void formatCredentialShouldPrintEmptyUsername(){
         Instant createdAt=Instant.parse("2026-10-21T17:43:34Z");
         Instant updatedAt=Instant.parse("2026-10-22T17:43:34Z");
-        CredentialResponse credentialResponse=new CredentialResponse(
+        CredentialResponse credentialResponse =new CredentialResponse(
                 null, "test@passwordmanager.com", "www.test.com/authentication", "test", createdAt, updatedAt
         );
         ConsoleFormatter.formatCredential(credentialResponse);
@@ -110,7 +110,7 @@ class ConsoleFormatterTest {
     @Test
     void formatCredentialShouldPrintNeverForNullUpdatedAt(){
         Instant createdAt=Instant.parse("2026-10-21T17:43:34Z");
-        CredentialResponse credentialResponse=new CredentialResponse(
+        CredentialResponse credentialResponse =new CredentialResponse(
                 "test", "test@passwordmanager.com", "www.test.com/authentication", "test", createdAt, null
         );
         ConsoleFormatter.formatCredential(credentialResponse);
@@ -128,7 +128,7 @@ class ConsoleFormatterTest {
     void formatCredentialWithPasswordShouldPrintAllValues(){
         Instant createdAt=Instant.parse("2026-10-21T17:43:34Z");
         Instant updatedAt=Instant.parse("2026-10-22T17:43:34Z");
-        CredentialResponse credentialResponse=new CredentialResponse(
+        CredentialResponse credentialResponse =new CredentialResponse(
                 "test", "test@passwordmanager.com", "www.test.com/authentication", "test", createdAt, updatedAt
         );
         byte[] password="PasswordExample".getBytes();
@@ -150,7 +150,7 @@ class ConsoleFormatterTest {
     void formatCredentialWithPasswordShouldPrintEmptyUsername(){
         Instant createdAt=Instant.parse("2026-10-21T17:43:34Z");
         Instant updatedAt=Instant.parse("2026-10-22T17:43:34Z");
-        CredentialResponse credentialResponse=new CredentialResponse(
+        CredentialResponse credentialResponse =new CredentialResponse(
                 null, "test@passwordmanager.com", "www.test.com/authentication", "test", createdAt, updatedAt
         );
         byte[] password="PasswordExample".getBytes();
@@ -171,7 +171,7 @@ class ConsoleFormatterTest {
     @Test
     void formatCredentialWithPasswordShouldPrintNullForNullUpdateAt(){
         Instant createdAt=Instant.parse("2026-10-21T17:43:34Z");
-        CredentialResponse credentialResponse=new CredentialResponse(
+        CredentialResponse credentialResponse =new CredentialResponse(
                 "test", "test@passwordmanager.com", "www.test.com/authentication", "test", createdAt, null
         );
         byte[] password="PasswordExample".getBytes();

@@ -3,6 +3,7 @@ package com.passwordmanager.state.session;
 import com.passwordmanager.Context;
 import com.passwordmanager.CredentialExplorer;
 import com.passwordmanager.CredentialSession;
+import com.passwordmanager.DataBlock.MetaDataBlock;
 import com.passwordmanager.ViewMode;
 import com.passwordmanager.dto.CredentialSummary;
 import com.passwordmanager.state.State;

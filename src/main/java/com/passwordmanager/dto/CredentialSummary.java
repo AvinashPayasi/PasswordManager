@@ -1,22 +1,26 @@
 package com.passwordmanager.dto;
 
+import com.passwordmanager.DataBlock.MetaDataBlock;
+
+import java.util.UUID;
+
 public class CredentialSummary {
 
-    private int credentialID;
+    private UUID credentialID;
     private String username;
     private String email;
     private String website;
     private String keyword;
 
-    public CredentialSummary(int credentialID, String username, String email, String website, String keyword){
+    public CredentialSummary(UUID credentialID, MetaDataBlock metaDataBlock){
         this.credentialID=credentialID;
-        this.username=username;
-        this.email=email;
-        this.website=website;
-        this.keyword=keyword;
+        this.username=metaDataBlock.getUsername();
+        this.email=metaDataBlock.getEmail();
+        this.website=metaDataBlock.getWebsite();
+        this.keyword=metaDataBlock.getKeyword();
     }
 
-    public int getCredentialID() {
+    public UUID getCredentialID() {
         return credentialID;
     }
 
