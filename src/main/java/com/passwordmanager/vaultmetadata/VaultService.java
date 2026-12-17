@@ -111,7 +111,7 @@ public class VaultService {
     public void recoverDataKey(String displayKey) {
         byte[] recoveryKey=RecoveryKeyFormatter.parseRecoveryKey(displayKey);
         try(Connection connection = DatabaseConfig.getConnection()) {
-            CipherDataBlock recoveryData=vaultRepo.fetchDataBlock(connection, context.getForgetPasswordSession().getUserID());
+            CipherDataBlock recoveryData=vaultRepo.fetchDataBlock(connection);
             verifyRecoveryKey(recoveryKey, recoveryData);
         }catch (SQLException sqlException){
             throw handler.translate(sqlException);
@@ -127,7 +127,7 @@ public class VaultService {
         byte[] recoveryKey=cryptoService.genDataKey();
         RegistrationDetails registrationDetails=cryptoService.createVaultMetaData(password, context.getForgetPasswordSession().getDataKey(), recoveryKey);
         try(Connection connection=DatabaseConfig.getConnection()){
-            vaultRepo.updateUser(connection,context.getForgetPasswordSession().getUserID(), registrationDetails);
+            vaultRepo.updateUser(connection, registrationDetails);
             connection.commit();
             context.getForgetPasswordSession().destroy();
             return formatRecoveryKey(recoveryKey);

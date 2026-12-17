@@ -6,7 +6,6 @@ import com.passwordmanager.LogInVerificationDetails;
 import com.passwordmanager.exceptions.InternalServerError;
 import java.sql.*;
 import java.time.Instant;
-import java.util.UUID;
 
 public class VaultRepo {
 
@@ -59,7 +58,7 @@ public class VaultRepo {
         }
     }
 
-    public CipherDataBlock fetchDataBlock(Connection connection, UUID userID) throws SQLException{
+    public CipherDataBlock fetchDataBlock(Connection connection) throws SQLException{
         try(PreparedStatement preparedStatement=connection.prepareStatement("SELECT encrypted_data_key_recovery, data_key_iv_recovery FROM vault_meta")){
             try(ResultSet resultSet=preparedStatement.executeQuery()){
                 resultSet.next();
@@ -70,7 +69,7 @@ public class VaultRepo {
         }
     }
 
-    public void updateUser(Connection connection, UUID userID, RegistrationDetails registrationDetails) throws SQLException{
+    public void updateUser(Connection connection, RegistrationDetails registrationDetails) throws SQLException{
         try(PreparedStatement preparedStatement=connection.prepareStatement("UPDATE vault_meta SET verification_secret_key=?,verification_salt=?,encryption_salt=?,encrypted_data_key=?,data_key_iv=?,encrypted_data_key_recovery=?,data_key_iv_recovery=?")){
             preparedStatement.setBytes(1, registrationDetails.getVerificationSecretKey());
             preparedStatement.setBytes(2, registrationDetails.getVerificationSalt());

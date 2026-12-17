@@ -1,7 +1,7 @@
 package com.passwordmanager.state;
 
 import com.passwordmanager.Context;
-import com.passwordmanager.dto.RegistrationRequest;
+import com.passwordmanager.ForgetPasswordSession;
 import com.passwordmanager.usercredentials.ConsoleFormatter;
 import com.passwordmanager.vaultmetadata.VaultService;
 
@@ -19,7 +19,7 @@ public class ForgetPassState implements State{
 
     @Override
     public States execute() {
-        //verifyEmail();
+        context.setForgetPasswordSession(new ForgetPasswordSession());
         String displayKey = getDisplayKey();
         vaultService.recoverDataKey(displayKey);
         byte[] password = getNewPassword();
