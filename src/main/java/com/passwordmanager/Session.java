@@ -1,26 +1,18 @@
 package com.passwordmanager;
 
 import com.passwordmanager.exceptions.SessionExpiredException;
-
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
-import java.util.UUID;
 
-public class CurrentUser {
+public class Session {
 
-    private UUID userId;
     private byte[] dataKey;
     private final Instant sessionExpiry;
 
-    public CurrentUser(UUID userId, byte[] dataKey){
-        this.userId=userId;
+    public Session(byte[] dataKey){
         this.dataKey=dataKey;
         this.sessionExpiry=Instant.now().plus(Duration.ofMinutes(5));
-    }
-
-    public UUID getUserId(){
-        return userId;
     }
 
     public byte[] getDataKey(){
@@ -40,6 +32,5 @@ public class CurrentUser {
             Arrays.fill(dataKey, (byte)0);
             this.dataKey=null;
         }
-        this.userId=null;
     }
 }
