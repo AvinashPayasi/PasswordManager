@@ -81,17 +81,11 @@ public class UserCredentialsRepo {
         }
     }
 
-    /*public void updateCredential(Connection connection, CredentialEntity entity, Instant time , int credentialID) throws SQLException{
-        try(PreparedStatement statement= connection.prepareStatement("UPDATE user_credentials SET username=COALESCE(?,username), email=COALESCE(?,email), encrypted_password=COALESCE(?,encrypted_password), iv=COALESCE(?,iv), keyword=COALESCE(?,keyword), website=COALESCE(?,website), updated_at=? WHERE user_id=? AND credential_id=?" )){
-            statement.setString(1, entity.getUsername());
-            statement.setString(2, entity.getEmail());
-            statement.setObject(3, entity.getEncryptedData());
-            statement.setObject(4, entity.getDataIV());
-            statement.setString(5, entity.getKeyword());
-            statement.setString(6, entity.getWebsite());
-            statement.setTimestamp(7, Timestamp.from(time));
-            statement.setObject(8, entity.getUserID());
-            statement.setObject(9, credentialID);
+    public void updateCredential(Connection connection, String encryptedMetaData, String encryptedActivityData, UUID credentialID) throws SQLException{
+        try(PreparedStatement statement= connection.prepareStatement("UPDATE credentials SET meta_data_block = ?, activity_block = ? WHERE credential_id = ?" )){
+            statement.setString(1, encryptedMetaData);
+            statement.setString(2, encryptedActivityData);
+            statement.setObject(3, credentialID);
             int updatedRows = statement.executeUpdate();
             if(updatedRows==1){}
             else if(updatedRows==0){
@@ -100,7 +94,23 @@ public class UserCredentialsRepo {
                 throw new InternalServerError("Something went wrong");
             }
         }
-    }*/
+    }
+
+    public void updateCredential(Connection connection, String encryptedMetaData, String encryptedActivityData, String encryptedPasswordData, UUID credentialID) throws SQLException{
+        try(PreparedStatement statement= connection.prepareStatement("UPDATE credentials SET meta_data_block = ?, activity_block = ?, encrypted_password_block = ? WHERE credential_id = ?" )){
+            statement.setString(1, encryptedMetaData);
+            statement.setString(2, encryptedActivityData);
+            statement.setString(3, encryptedPasswordData);
+            statement.setObject(4, credentialID);
+            int updatedRows = statement.executeUpdate();
+            if(updatedRows==1){}
+            else if(updatedRows==0){
+                throw new CredentialNotFoundException("No credential found");
+            }else{
+                throw new InternalServerError("Something went wrong");
+            }
+        }
+    }
 
     public void deleteCredential(Connection connection, UUID credentialID) throws SQLException{
         try(PreparedStatement statement=connection.prepareStatement("DELETE FROM credentials WHERE credential_id=?")){

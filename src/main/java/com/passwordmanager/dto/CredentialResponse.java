@@ -6,12 +6,12 @@ import java.time.Instant;
 
 public class CredentialResponse {
 
-    private final String username;
-    private final String email;
-    private final String website;
-    private final String keyword;
-    private final Instant createdAt;
-    private final Instant lastUpdated;
+    private String username;
+    private String email;
+    private String website;
+    private String keyword;
+    private Instant createdAt;
+    private Instant lastUpdated;
 
     public CredentialResponse(MetaDataBlock metaDataBlock, ActivityDataBlock activityDataBlock){
         this.username = metaDataBlock.getUsername();
@@ -46,5 +46,23 @@ public class CredentialResponse {
         return lastUpdated;
     }
 
+    public void setUsername(String username){
+        this.username = username;
+    }
 
+    public void setEmail(String email){
+        this.email = email;
+    }
+
+    public void setWebsite(String website){
+        this.website = website;
+    }
+
+    public void setKeyword(String keyword) {
+        this.keyword = keyword;
+    }
+
+    public void setLastUpdated(Instant lastUpdated) {
+        this.lastUpdated = lastUpdated;
+    }
 }
