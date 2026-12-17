@@ -1,16 +1,16 @@
 package com.passwordmanager.usercredentials;
 
+import java.lang.String;
 import com.passwordmanager.*;
+import com.passwordmanager.DataBlock.ActivityDataBlock;
+import com.passwordmanager.DataBlock.MetaDataBlock;
+import com.passwordmanager.cryptography.Column;
 import com.passwordmanager.cryptography.CryptoService;
-import com.passwordmanager.dto.CredentialEntity;
-import com.passwordmanager.dto.CredentialResponse;
-import com.passwordmanager.dto.CredentialSummary;
-import com.passwordmanager.dto.EditCredentialRequest;
+import com.passwordmanager.dto.*;
 import com.passwordmanager.exceptions.CredentialNotFoundException;
-import com.passwordmanager.exceptions.InternalServerError;
 import com.passwordmanager.exceptions.InvalidEmailException;
 import com.passwordmanager.exceptions.translator.SQLExceptionTranslator;
-
+import com.passwordmanager.dto.CredentialBlock;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Instant;
@@ -31,15 +31,16 @@ public class UserCredentialsService {
         this.handler=handler;
     }
 
-    public void saveUserCredentials(UUID userId, byte[] key, AddCredentialRequest addCredentialRequest){
+    public void saveUserCredentials(MetaDataBlock metaDataBlock, byte[] password){
         try(Connection connection = DatabaseConfig.getConnection()){
-            String website=addCredentialRequest.getWebsite().toLowerCase().trim();
-            String username=validateUsername(addCredentialRequest.getUsername());
-            String email=validateEmail(addCredentialRequest.getEmail());
-            String keyword=addCredentialRequest.getKeyword().trim().toLowerCase();
-            DataBlock dataBlock=cryptoService.encryptData(key, addCredentialRequest.getPassword());
-            CredentialEntity credentialEntity=new CredentialEntity(userId, username, website, email, keyword, dataBlock);
-            userCredentialsRepo.saveUserCredentials(connection,credentialEntity);
+            UUID credentialID = UUID.randomUUID();
+            byte[] serializedMetaData = metaDataBlock.serialize();
+            byte[] serializedActivityData = new ActivityDataBlock(Instant.now(), null).serialize();
+            String metaData = cryptoService.encryptDataV2(credentialID, context.getCurrentUser().getDataKey(), serializedMetaData, Column.META_DATA_BLOCK);
+            String activityData = cryptoService.encryptDataV2(credentialID, context.getCurrentUser().getDataKey(), serializedActivityData, Column.ACTIVITY_BLOCK);
+        String passwordData = cryptoService.encryptDataV2(credentialID, context.getCurrentUser().getDataKey(), password, Column.ENCRYPTED_PASSWORD_BLOCK);
+            CredentialEntity credentialEntity =new CredentialEntity(credentialID, metaData, passwordData, activityData);
+            userCredentialsRepo.saveUserCredentials(connection, credentialEntity);
             connection.commit();
         } catch (SQLException sqlException) {
             throw handler.translate(sqlException);
@@ -62,40 +63,40 @@ public class UserCredentialsService {
         return email1;
     }
 
-    public List<CredentialSummary> fetchCredentialList(String searchValue){
+    /*public List<CredentialSummary> fetchCredentialList(String searchValue){
         try(Connection connection=DatabaseConfig.getConnection()){
             String value=searchValue.trim();
-            UUID userID=context.getCurrentUser().getUserId();
-            List<CredentialSummary> credentials=userCredentialsRepo.fetchCredentialsList(connection, userID, value);
+            //UUID userID=context.getCurrentUser().getUserId();
+            *//*List<CredentialSummary> credentials=userCredentialsRepo.fetchCredentialsList(connection, userID, value);
             if(credentials.isEmpty()){
                 throw new CredentialNotFoundException("No credential found for value: '"+value+"'");
-            }
-            return credentials;
+            }*//*
+            return null; //credentials;
         }catch (SQLException sqlException){
             throw handler.translate(sqlException);
         }
-    }
+    }*/
 
-    public CredentialResponse fetchUserCredential(int credentialID){
+    public CredentialResponse fetchUserCredential(UUID credentialID){
         try(Connection connection=DatabaseConfig.getConnection()) {
-            CredentialResponse credentialResponse=userCredentialsRepo.fetchUserCredential(connection, credentialID, context.getCurrentUser().getUserId());
-            return credentialResponse;
+            CredentialBlock credentialBlock = userCredentialsRepo.fetchUserCredential(connection, credentialID);
+            return cryptoService.decryptCredentialBlock(context.getCurrentUser().getDataKey(), credentialBlock.getCredentialMetaBlock(), credentialBlock.getActivityDataBlock());
         }catch (SQLException sqlException){
             throw handler.translate(sqlException);
         }
     }
 
-    public byte[] fetchPassword(int credentialID){
+    public byte[] fetchPassword(UUID credentialID){
         try(Connection connection=DatabaseConfig.getConnection()){
-            DataBlock dataBlock=userCredentialsRepo.fetchDataBlock(connection, credentialID, context.getCurrentUser().getUserId());
-            byte[] password=cryptoService.decryptData(context.getCurrentUser().getDataKey(),dataBlock);
+            String encryptedPasswordBlock = userCredentialsRepo.fetchEncryptedPasswordBlock(connection, credentialID);
+            byte[] password=cryptoService.decryptDataV2(credentialID, context.getCurrentUser().getDataKey(), encryptedPasswordBlock, Column.ENCRYPTED_PASSWORD_BLOCK);
             return password;
         }catch (SQLException sqlException){
             throw handler.translate(sqlException);
         }
     }
 
-    public void editCredential(EditCredentialRequest request, int credentialID){
+    /*public void editCredential(EditCredentialRequest request, UUID credentialID){
         try(Connection connection= DatabaseConfig.getConnection()){
             String email;
             if(request.getEmail()==null){
@@ -105,21 +106,21 @@ public class UserCredentialsService {
             }
             CredentialEntity entity;
             if(request.getPassword()==null){
-                entity=new CredentialEntity(context.getCurrentUser().getUserId(), request.getUsername(), request.getWebsite(), email, request.getKeyword(), new DataBlock(null, null));
+                //entity=new CredentialEntity(context.getCurrentUser().getUserId(), request.getUsername(), request.getWebsite(), email, request.getKeyword(), new CipherDataBlock(null, null));
             }else{
-                DataBlock dataBlock=cryptoService.encryptData(context.getCurrentUser().getDataKey(), request.getPassword());
-                entity=new CredentialEntity(context.getCurrentUser().getUserId(), request.getUsername(), request.getWebsite(), email , request.getKeyword(), dataBlock);
+                CipherDataBlock cipherDataBlock =cryptoService.encryptData(context.getCurrentUser().getDataKey(), request.getPassword());
+                //entity=new CredentialEntity(context.getCurrentUser().getUserId(), request.getUsername(), request.getWebsite(), email , request.getKeyword(), cipherDataBlock);
             }
-            userCredentialsRepo.updateCredential(connection, entity, Instant.now(), credentialID);
+            //userCredentialsRepo.updateCredential(connection, entity, Instant.now(), credentialID);
             connection.commit();
         }catch (SQLException sqlException){
             throw handler.translate(sqlException);
         }
-    }
+    }*/
 
-    public void deleteCredential(int credentialID){
+    public void deleteCredential(UUID credentialID){
         try(Connection connection= DatabaseConfig.getConnection()){
-            userCredentialsRepo.deleteCredential(connection, context.getCurrentUser().getUserId(), credentialID);
+            userCredentialsRepo.deleteCredential(connection, credentialID);
             connection.commit();
         }catch (SQLException sqlException){
             throw handler.translate(sqlException);
@@ -128,11 +129,11 @@ public class UserCredentialsService {
 
     public List<CredentialSummary> fetchAllCredentials(){
         try(Connection connection=DatabaseConfig.getConnection()) {
-            List<CredentialSummary> credentials=userCredentialsRepo.fetchAllCredentials(connection, context.getCurrentUser().getUserId());
-            if(credentials.isEmpty()){
+            List<CredentialMetaBlock> credentialMetaBlocks = userCredentialsRepo.fetchAllCredentials(connection);
+            if(credentialMetaBlocks.isEmpty()){
                 throw new CredentialNotFoundException("No credential found");
             }
-            return credentials;
+             return cryptoService.decryptCredentialResult(context.getCurrentUser().getDataKey(), credentialMetaBlocks);
         }catch (SQLException sqlException){
             throw handler.translate(sqlException);
         }

@@ -1,14 +1,10 @@
 package com.passwordmanager.usercredentials;
 
-import com.passwordmanager.DataBlock;
-import com.passwordmanager.dto.CredentialEntity;
-import com.passwordmanager.dto.CredentialResponse;
-import com.passwordmanager.dto.CredentialSummary;
+import com.passwordmanager.dto.*;
 import com.passwordmanager.exceptions.CredentialNotFoundException;
 import com.passwordmanager.exceptions.InternalServerError;
 
 import java.sql.*;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -16,21 +12,18 @@ import java.util.UUID;
 public class UserCredentialsRepo {
 
     public boolean saveUserCredentials(Connection connection, CredentialEntity credentialEntity) throws SQLException{
-        try (PreparedStatement preparedStatement=connection.prepareStatement("INSERT INTO user_credentials(user_id, username, email, encrypted_password, iv, keyword, website) VALUES(?, ?, ?, ?, ?, ?, ?)"))
+        try (PreparedStatement preparedStatement=connection.prepareStatement("INSERT INTO credentials(credential_id, meta_data_block, encrypted_password_block, activity_block) VALUES(?, ?, ?, ?)"))
         {
-            preparedStatement.setObject(1, credentialEntity.getUserID());
-            preparedStatement.setString(2, credentialEntity.getUsername());
-            preparedStatement.setString(3, credentialEntity.getEmail());
-            preparedStatement.setBytes(4, credentialEntity.getEncryptedData());
-            preparedStatement.setBytes(5, credentialEntity.getDataIV());
-            preparedStatement.setString(6, credentialEntity.getKeyword());
-            preparedStatement.setString(7, credentialEntity.getWebsite());
+            preparedStatement.setObject(1, credentialEntity.getCredentialID());
+            preparedStatement.setString(2, credentialEntity.getMetaData());
+            preparedStatement.setString(3, credentialEntity.getPasswordData());
+            preparedStatement.setString(4, credentialEntity.getActivityData());
             preparedStatement.executeUpdate();
             return true;
         }
     }
 
-    public List<CredentialSummary> fetchCredentialsList(Connection connection, UUID userID, String value) throws SQLException{
+    /*public List<CredentialSummary> fetchCredentialsList(Connection connection, UUID userID, String value) throws SQLException{
         try(PreparedStatement preparedStatement=connection.prepareStatement("SELECT credential_id, username, email, website, keyword FROM user_credentials WHERE user_id=? AND (username ILIKE ? OR email ILIKE ? OR keyword ILIKE ? OR WEBSITE ILIKE ?)")) {
             preparedStatement.setObject(1, userID);
             preparedStatement.setString(2, "%"+value+"%");
@@ -48,61 +41,47 @@ public class UserCredentialsRepo {
                     String email = resultSet.getString("email");
                     String website = resultSet.getString("website");
                     String keyword = resultSet.getString("keyword");
-                    CredentialSummary credentialSummary = new CredentialSummary(credentialID, username ,email, website, keyword);
+                    CredentialSummary credentialSummary = null;//new CredentialSummary(credentialID, username ,email, website, keyword);
                     credentials.add(credentialSummary);
                 }
 
                 return credentials;
             }
         }
-
     }
+    */
 
-    public CredentialResponse fetchUserCredential(Connection connection, int credentialID, UUID userID) throws SQLException {
-        CredentialResponse credentialResponse=null;
-        try (PreparedStatement preparedStatement = connection.prepareStatement("SELECT username, email, website, keyword, created_at, updated_at FROM user_credentials WHERE user_id=? AND credential_id=?")) {
-            preparedStatement.setObject(1, userID);
-            preparedStatement.setInt(2, credentialID);
+    public CredentialBlock fetchUserCredential(Connection connection, UUID credentialID) throws SQLException {
+        try (PreparedStatement preparedStatement = connection.prepareStatement("SELECT meta_data_block, activity_block FROM credentials WHERE credential_id=?")) {
+            preparedStatement.setString(1, credentialID.toString());
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 if (resultSet.next()) {
-                    String username = resultSet.getString("username");
-                    String email = resultSet.getString("email");
-                    String website = resultSet.getString("website");
-                    String keyword = resultSet.getString("keyword");
-                    Instant createdAt = resultSet.getTimestamp("created_at").toInstant();
-                    Timestamp updatedAt1 = resultSet.getTimestamp("updated_at");
-                    Instant updatedAt=null;
-                    if(updatedAt1!=null){
-                        updatedAt=updatedAt1.toInstant();
-                    }
-                    credentialResponse = new CredentialResponse(username, email, website, keyword, createdAt, updatedAt);
-                }else{
+                    String metaDataBlock = resultSet.getString("meta_data_block");
+                    String activityBlock = resultSet.getString("activity_block");
+                    CredentialBlock credentialBlock = new CredentialBlock(new CredentialMetaBlock(credentialID, metaDataBlock), activityBlock);
+                    return credentialBlock;
+                } else {
                     throw new CredentialNotFoundException("No credential Found");
                 }
             }
         }
-        return credentialResponse;
     }
 
-    public DataBlock fetchDataBlock(Connection connection, int credentialID, UUID userID) throws SQLException{
-        DataBlock dataBlock=null;
-        try(PreparedStatement statement=connection.prepareStatement("SELECT encrypted_password, iv FROM user_credentials WHERE user_id=? AND credential_id=?")){
-            statement.setObject(1, userID);
-            statement.setInt(2, credentialID);
+    public String fetchEncryptedPasswordBlock(Connection connection, UUID credentialID) throws SQLException{
+        try(PreparedStatement statement=connection.prepareStatement("SELECT encrypted_password_block FROM credentials WHERE credential_id=?")){
+            statement.setString(1, credentialID.toString());
             try(ResultSet resultSet=statement.executeQuery()){
                 if(resultSet.next()) {
-                    byte[] data = resultSet.getBytes("encrypted_password");
-                    byte[] iv = resultSet.getBytes("iv");
-                    dataBlock = new DataBlock(data, iv);
+                    String encryptedPasswordBlock = resultSet.getString("encrypted_password_block");
+                    return encryptedPasswordBlock;
                 }else {
                     throw new InternalServerError("Something went wrong");
                 }
             }
         }
-        return dataBlock;
     }
 
-    public void updateCredential(Connection connection, CredentialEntity entity, Instant time , int credentialID) throws SQLException{
+    /*public void updateCredential(Connection connection, CredentialEntity entity, Instant time , int credentialID) throws SQLException{
         try(PreparedStatement statement= connection.prepareStatement("UPDATE user_credentials SET username=COALESCE(?,username), email=COALESCE(?,email), encrypted_password=COALESCE(?,encrypted_password), iv=COALESCE(?,iv), keyword=COALESCE(?,keyword), website=COALESCE(?,website), updated_at=? WHERE user_id=? AND credential_id=?" )){
             statement.setString(1, entity.getUsername());
             statement.setString(2, entity.getEmail());
@@ -121,12 +100,11 @@ public class UserCredentialsRepo {
                 throw new InternalServerError("Something went wrong");
             }
         }
-    }
+    }*/
 
-    public void deleteCredential(Connection connection, UUID userID, int credentialID) throws SQLException{
-        try(PreparedStatement statement=connection.prepareStatement("DELETE FROM user_credentials WHERE user_id=? AND credential_id=?")){
-            statement.setObject(1, userID);
-            statement.setInt(2, credentialID);
+    public void deleteCredential(Connection connection, UUID credentialID) throws SQLException{
+        try(PreparedStatement statement=connection.prepareStatement("DELETE FROM credentials WHERE credential_id=?")){
+            statement.setObject(1, credentialID);
             int deletedRows=statement.executeUpdate();
             if(deletedRows==1){}
             else if(deletedRows==0){
@@ -138,20 +116,16 @@ public class UserCredentialsRepo {
         }
     }
 
-    public List<CredentialSummary> fetchAllCredentials(Connection connection, UUID userID) throws SQLException{
-        try(PreparedStatement statement=connection.prepareStatement("SELECT credential_id, username, email, website, keyword FROM user_credentials WHERE user_id=?")){
-            statement.setObject(1, userID);
+    public List<CredentialMetaBlock> fetchAllCredentials(Connection connection) throws SQLException{
+        try(PreparedStatement statement=connection.prepareStatement("SELECT credential_id, meta_data_block FROM credentials")){
             try(ResultSet resultSet=statement.executeQuery()){
 
-                List<CredentialSummary> credentials=new ArrayList<>();
+                List<CredentialMetaBlock> credentials=new ArrayList<>();
 
                 while(resultSet.next()){
-                    int credentialID=resultSet.getInt("credential_id");
-                    String username=resultSet.getString("username");
-                    String email=resultSet.getString("email");
-                    String website=resultSet.getString("website");
-                    String keyword=resultSet.getString("keyword");
-                    CredentialSummary credential=new CredentialSummary(credentialID,username,email,website,keyword);
+                    UUID credentialID = UUID.fromString(resultSet.getString("credential_id"));
+                    String metaData = resultSet.getString("meta_data_block");
+                    CredentialMetaBlock credential = new CredentialMetaBlock(credentialID, metaData);
                     credentials.add(credential);
                 }
                 return credentials;

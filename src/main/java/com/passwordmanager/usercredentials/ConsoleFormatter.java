@@ -23,19 +23,19 @@ public class ConsoleFormatter {
     }
 
     public static void formatCredential(CredentialResponse credentialResponse){
-        System.out.println("--"+credentialResponse.getWebsite()+"--------------------------");
+        System.out.println("--"+ credentialResponse.getWebsite()+"--------------------------");
         System.out.print("Username: ");
         if(credentialResponse.getUsername()!=null) {
             System.out.print(credentialResponse.getUsername());
         }
         System.out.println();
-        System.out.println("Email: "+credentialResponse.getEmail());
-        System.out.println("Keyword: "+credentialResponse.getKeyword());
+        System.out.println("Email: "+ credentialResponse.getEmail());
+        System.out.println("Keyword: "+ credentialResponse.getKeyword());
         System.out.println("Password: "+"********");
         System.out.println("Created: "+dateTimeFormatter.format(credentialResponse.getCreatedAt()));
         System.out.print("Updated: ");
-        if(credentialResponse.getUpdatedAt()!=null){
-            System.out.println(dateTimeFormatter.format(credentialResponse.getUpdatedAt()));
+        if(credentialResponse.getLastUpdated()!=null){
+            System.out.println(dateTimeFormatter.format(credentialResponse.getLastUpdated()));
         }else{
             System.out.println("Never");
         }
@@ -44,19 +44,19 @@ public class ConsoleFormatter {
 
     public static void formatCredentialWithPassword(CredentialResponse credentialResponse, byte[] password, Terminal terminal){
         System.out.println("\033[?1049h");
-        System.out.println("--"+credentialResponse.getWebsite()+"--------------------------");
+        System.out.println("--"+ credentialResponse.getWebsite()+"--------------------------");
         System.out.print("Username: ");
         if(credentialResponse.getUsername()!=null) {
             System.out.print(credentialResponse.getUsername());
         }
         System.out.println();
-        System.out.println("Email: "+credentialResponse.getEmail());
-        System.out.println("Keyword: "+credentialResponse.getKeyword());
+        System.out.println("Email: "+ credentialResponse.getEmail());
+        System.out.println("Keyword: "+ credentialResponse.getKeyword());
         terminal.displayPassword(password);
         System.out.println("Created: "+dateTimeFormatter.format(credentialResponse.getCreatedAt()));
         System.out.print("Updated: ");
-        if(credentialResponse.getUpdatedAt()!=null){
-            System.out.println(dateTimeFormatter.format(credentialResponse.getUpdatedAt()));
+        if(credentialResponse.getLastUpdated()!=null){
+            System.out.println(dateTimeFormatter.format(credentialResponse.getLastUpdated()));
         }else{
             System.out.println("Never");
         }
