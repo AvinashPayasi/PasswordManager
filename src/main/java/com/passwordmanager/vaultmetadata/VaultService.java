@@ -62,6 +62,7 @@ public class VaultService {
             if (!isUserVerified) {
                 throw new InvalidCredentialsException("Email or password is invalid.");
             }
+            loadDataKey(logInRequest.getPassword(), connection);
         }catch (SQLException sqlException){
             throw handler.translate(sqlException);
         }
@@ -95,6 +96,12 @@ public class VaultService {
         return false;
     }
 
+    private void loadDataKey(byte[] password, Connection connection) throws SQLException{
+        CurrentUserDetails currentUserDetails=vaultRepo.fetchDataKey(connection);
+        byte[] dataKey= cryptoService.getDataKey(password, currentUserDetails);
+        context.setCurrentUser(new Session(dataKey));
+    }
+
     public String formatRecoveryKey(byte[] recoveryKey){
         String formattedRecoveryKey= RecoveryKeyFormatter.formatRecoveryKey(recoveryKey);
         Arrays.fill(recoveryKey, (byte)0);
@@ -104,14 +111,14 @@ public class VaultService {
     public void recoverDataKey(String displayKey) {
         byte[] recoveryKey=RecoveryKeyFormatter.parseRecoveryKey(displayKey);
         try(Connection connection = DatabaseConfig.getConnection()) {
-            DataBlock recoveryData=vaultRepo.fetchDataBlock(connection, context.getForgetPasswordSession().getUserID());
+            CipherDataBlock recoveryData=vaultRepo.fetchDataBlock(connection, context.getForgetPasswordSession().getUserID());
             verifyRecoveryKey(recoveryKey, recoveryData);
         }catch (SQLException sqlException){
             throw handler.translate(sqlException);
         }
     }
 
-    private void verifyRecoveryKey(byte[] recoveryKey, DataBlock recoveryData){
+    private void verifyRecoveryKey(byte[] recoveryKey, CipherDataBlock recoveryData){
         byte[] dataKey=cryptoService.decryptData(recoveryKey, recoveryData);
         context.getForgetPasswordSession().setDataKey(dataKey);
     }

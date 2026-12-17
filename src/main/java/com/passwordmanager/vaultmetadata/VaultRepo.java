@@ -1,7 +1,7 @@
 package com.passwordmanager.vaultmetadata;
 
 import com.passwordmanager.CurrentUserDetails;
-import com.passwordmanager.DataBlock;
+import com.passwordmanager.CipherDataBlock;
 import com.passwordmanager.LogInVerificationDetails;
 import com.passwordmanager.exceptions.InternalServerError;
 import java.sql.*;
@@ -47,7 +47,7 @@ public class VaultRepo {
         }
     }
 
-    public CurrentUserDetails fetchCurrentUserDetails(Connection connection,UUID userId) throws SQLException{
+    public CurrentUserDetails fetchDataKey(Connection connection) throws SQLException{
         try(PreparedStatement preparedStatement=connection.prepareStatement("SELECT encrypted_data_key, encryption_salt, data_key_iv FROM vault_meta")){
             try(ResultSet resultSet=preparedStatement.executeQuery()){
                 resultSet.next();
@@ -59,13 +59,13 @@ public class VaultRepo {
         }
     }
 
-    public DataBlock fetchDataBlock(Connection connection, UUID userID) throws SQLException{
+    public CipherDataBlock fetchDataBlock(Connection connection, UUID userID) throws SQLException{
         try(PreparedStatement preparedStatement=connection.prepareStatement("SELECT encrypted_data_key_recovery, data_key_iv_recovery FROM vault_meta")){
             try(ResultSet resultSet=preparedStatement.executeQuery()){
                 resultSet.next();
                 byte[] encryptedDataKeyRecovery=resultSet.getBytes("encrypted_data_key_recovery");
                 byte[] dataKeyIVRecovery=resultSet.getBytes(("data_key_iv_recovery"));
-                return new DataBlock(encryptedDataKeyRecovery, dataKeyIVRecovery);
+                return new CipherDataBlock(encryptedDataKeyRecovery, dataKeyIVRecovery);
             }
         }
     }
