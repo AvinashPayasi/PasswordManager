@@ -22,8 +22,12 @@ public class LogInState implements State{
     }
 
     public States interactiveMenu(){
+        System.out.println("----< Log In >----------------------");
         System.out.print("Email: ");
         String email= context.getInputUtil().readLine();
+        if(email.equals(":recover")){
+            return States.FORGET;
+        }
         System.out.print("Password: ");
         byte[] password=context.getTerminal().readPasswordBytes();
         vaultService.logInUser(new LogInRequest(email, password));

@@ -29,23 +29,7 @@ public class Main {
         PasswordManagerApp app = new PasswordManagerApp(stateFactory, context);
 
         if (Terminal.isTerminal()) {
-            Initializer initializer=new Initializer();
-            try {
-                if (initializer.initialize()) {
-                    System.out.println("WELCOME SIR");
-                }
-            } catch (NotDirectoryException e) {
-                String errMsg=String.format("""
-                    Cannot start: a file is blocking the vault folder.
-                    Location: %s
-                    Rename or move that file, then run the program again.
-                    """,System.getProperty("user.home")+"/.password_manager");
-                System.out.println(errMsg);
-                System.exit(0);
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-            app.start(stateFactory.getWelcomeState());
+            app.start();
         } else {
             System.out.println(Style.BOLD_RED + "Switch to terminal for better Security" + Style.RESET);
         }

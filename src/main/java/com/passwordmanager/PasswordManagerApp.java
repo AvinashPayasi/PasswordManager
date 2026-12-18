@@ -5,6 +5,10 @@ import com.passwordmanager.state.State;
 import com.passwordmanager.exceptions.*;
 import com.passwordmanager.state.StateFactory;
 
+import java.io.IOException;
+import java.nio.file.NotDirectoryException;
+import java.sql.SQLException;
+
 public class PasswordManagerApp {
 
     private State currentState;
@@ -17,10 +21,31 @@ public class PasswordManagerApp {
         this.context=context;
     }
 
-    public void start(State state){
+    public void start() {
         System.out.println("----------------------< Password Manager >----------------------");
-        currentState=state;
-        previousState=state;
+        Initializer initializer = new Initializer();
+        try {
+            if (initializer.initialize()) {
+                currentState = stateFactory.getRegisterState();
+                previousState = currentState;
+            } else {
+                currentState = stateFactory.getLogInState();
+                previousState = currentState;
+            }
+        } catch (NotDirectoryException notDirectoryException) {
+            String errMsg = String.format("""
+                    Cannot start: a file is blocking the vault folder.
+                    Location: %s
+                    Rename or move that file, then run the program again.
+                    """, System.getProperty("user.home") + "/.password_manager");
+            System.out.println(errMsg);
+            System.exit(0);
+        }catch (IOException ioException) {
+            ioException.printStackTrace();
+        }catch (SQLException sqlException){
+            sqlException.printStackTrace();
+        }
+
         while (true) {
             try {
                 if (currentState.getClass().equals(ExitState.class)) {
@@ -28,20 +53,16 @@ public class PasswordManagerApp {
                     break;
                 }
                 switch (currentState.execute()) {
-                    case WELCOME -> {
-                        previousState = stateFactory.getWelcomeState();
-                        currentState = stateFactory.getWelcomeState();
-                    }
                     case REGISTER -> {
-                        previousState = stateFactory.getWelcomeState();
+                        previousState = stateFactory.getRegisterState();
                         currentState = stateFactory.getRegisterState();
                     }
                     case FORGET -> {
-                        previousState = stateFactory.getWelcomeState();
+                        previousState = stateFactory.getLogInState();
                         currentState = stateFactory.getForgetPassState();
                     }
                     case LOGIN -> {
-                        previousState = stateFactory.getWelcomeState();
+                        previousState = stateFactory.getLogInState();
                         currentState = stateFactory.getLogInState();
                     }
                     case HOME -> {
@@ -60,6 +81,9 @@ public class PasswordManagerApp {
                         previousState = stateFactory.getHomeState();
                         currentState = stateFactory.getShowAllCredentialsState();
                     }
+                    case EXIT -> {
+                        throw new ExitCommandException();
+                    }
                 }
             } catch (PasswordMismatchException passwordMismatchException) {
                 System.out.println(passwordMismatchException.getMessage());
@@ -69,23 +93,23 @@ public class PasswordManagerApp {
             } catch (InvalidEmailException invalidEmailException) {
                 System.out.println(invalidEmailException.getMessage());
             } catch (UserAccountLockedException userAccountLockedException) {
-                currentState = stateFactory.getWelcomeState();
                 System.out.println(userAccountLockedException.getMessage());
+                currentState = stateFactory.getExitState();
             } catch (InvalidCredentialsException invalidCredentialsException) {
                 System.out.println(invalidCredentialsException.getMessage());
             } catch (NumberFormatException numberFormatException) {
                 System.out.println("Enter correct value");
             } catch (SessionExpiredException credentialsExpiredException) {
                 context.logOut();
-                previousState = stateFactory.getWelcomeState();
+                previousState = stateFactory.getLogInState();
                 currentState = stateFactory.getLogInState();
                 System.out.println(credentialsExpiredException.getMessage());
             } catch (BackCommandException backCommandException) {
                 currentState = previousState;
             }catch (LogOutCommandException logOutCommandException){
                 context.logOut();
-                previousState=stateFactory.getWelcomeState();
-                currentState=stateFactory.getWelcomeState();
+                previousState=stateFactory.getLogInState();
+                currentState=stateFactory.getLogInState();
             }catch(ExitCommandException exitCommandException){
                 context.logOut();
                 currentState=new ExitState();
@@ -107,13 +131,13 @@ public class PasswordManagerApp {
                 currentState=stateFactory.getHomeState();
                 System.out.println(credentialNotFoundException.getMessage());
             } catch (InvalidRecoveryKeyException invalidRecoveryKeyException){
-                previousState=stateFactory.getWelcomeState();
-                currentState=stateFactory.getWelcomeState();
+                previousState=stateFactory.getLogInState();
+                currentState=stateFactory.getLogInState();
                 context.deleteForgetPasswordSession();
                 System.out.println(invalidRecoveryKeyException.getMessage());
             } catch (EmailNotFoundException emailNotFoundException){
-                previousState=stateFactory.getWelcomeState();
-                currentState=stateFactory.getWelcomeState();
+                previousState=stateFactory.getLogInState();
+                currentState=stateFactory.getLogInState();
                 context.deleteForgetPasswordSession();
                 System.out.println(emailNotFoundException.getMessage());
             }

@@ -17,7 +17,6 @@ public class StateFactory {
     private final CredentialExplorer credentialExplorer;
 
     private RegisterState registerState;
-    private WelcomeState welcomeState;
     private LogInState logInState;
     private HomeState homeState;
     private AddCredentialState addCredentialState;
@@ -37,13 +36,6 @@ public class StateFactory {
             registerState = new RegisterState(context, vaultService);
         }
         return registerState;
-    }
-
-    public WelcomeState getWelcomeState() {
-        if(welcomeState==null){
-            welcomeState = new WelcomeState(context, vaultService);
-        }
-        return welcomeState;
     }
 
     public LogInState getLogInState() {
@@ -86,5 +78,9 @@ public class StateFactory {
             forgetPassState=new ForgetPassState(context, vaultService);
         }
         return forgetPassState;
+    }
+
+    public ExitState getExitState(){
+        return new ExitState();
     }
 }

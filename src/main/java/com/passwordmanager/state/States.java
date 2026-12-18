@@ -4,7 +4,6 @@ public enum States {
     HOME,
     LOGIN,
     REGISTER,
-    WELCOME,
     FORGET,
     ADD_CREDENTIAL,
     SEARCH_CREDENTIAL,

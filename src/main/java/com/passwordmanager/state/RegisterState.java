@@ -21,6 +21,7 @@ public class RegisterState implements State{
     }
 
     private States interactiveMenu(){
+        System.out.println("----< Register >--------------------");
         System.out.print("Email: ");
         String email=context.getInputUtil().readLine();
         System.out.print("Password: ");
@@ -31,6 +32,6 @@ public class RegisterState implements State{
         System.out.println("User registered successfully");
         ConsoleFormatter.formatDisplayKey(displayKey);
         context.getInputUtil().readSavedRecoveryKey();
-        return States.WELCOME;
+        return States.LOGIN;
     }
 }

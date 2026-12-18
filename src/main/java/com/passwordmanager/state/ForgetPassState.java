@@ -19,6 +19,7 @@ public class ForgetPassState implements State{
 
     @Override
     public States execute() {
+        System.out.println("----< Forget Password >-------------");
         context.setForgetPasswordSession(new ForgetPasswordSession());
         String displayKey = getDisplayKey();
         vaultService.recoverDataKey(displayKey);
@@ -29,7 +30,7 @@ public class ForgetPassState implements State{
         context.getInputUtil().readSavedRecoveryKey();
         context.deleteForgetPasswordSession();
         System.out.println("Password updated successfully");
-        return States.WELCOME;
+        return States.LOGIN;
     }
 
     /*private void verifyEmail() {
