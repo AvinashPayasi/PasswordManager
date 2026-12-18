@@ -25,7 +25,7 @@ public class VaultRepo {
         }
     }
 
-    public LogInVerificationDetails fetchLogInVerificationDetails(Connection con, String email) throws SQLException{
+    public LogInVerificationDetails fetchLogInVerificationDetails(Connection con) throws SQLException{
         try(PreparedStatement statement= con.prepareStatement("SELECT verification_secret_key, verification_salt, failed_login_attempts, locked_until FROM vault_meta")) {
             try(ResultSet resultset = statement.executeQuery()) {
                 byte[] verificationSecretKey = resultset.getBytes("verification_secret_key");

@@ -2,8 +2,6 @@ package com.passwordmanager.vaultmetadata;
 
 import com.passwordmanager.*;
 import com.passwordmanager.cryptography.CryptoService;
-import com.passwordmanager.dto.LogInRequest;
-import com.passwordmanager.dto.RegistrationRequest;
 import com.passwordmanager.exceptions.*;
 import com.passwordmanager.exceptions.translator.SQLExceptionTranslator;
 import java.security.MessageDigest;
@@ -25,44 +23,36 @@ public class VaultService {
         this.handler=handler;
     }
 
-    public String registerUser(RegistrationRequest registrationRequest){
-        if(!Arrays.equals(registrationRequest.getPassword(),registrationRequest.getConfirmPassword())){
-            throw new PasswordMismatchException("Password didn't match. Try again");
-        }
-        if(!EmailValidatorUtil.isValidEmail(registrationRequest.getEmail())){
-            throw new InvalidEmailException("Enter valid email address.");
-        }
+    public String registerUser(byte[] masterPassword){
         try(Connection connection = DatabaseConfig.getConnection()){
             byte[] recoveryKey=cryptoService.genDataKey();
             byte[] dataKey=cryptoService.genDataKey();
-            RegistrationDetails registrationDetails = cryptoService.createVaultMetaData(registrationRequest.getPassword(), dataKey ,recoveryKey);
-            saveVaultMetaData(connection, registrationRequest.getEmail(), registrationDetails);
+            RegistrationDetails registrationDetails = cryptoService.createVaultMetaData(masterPassword, dataKey ,recoveryKey);
+            Arrays.fill(masterPassword, (byte)0);
+            saveVaultMetaData(connection, registrationDetails);
             return formatRecoveryKey(recoveryKey);
         }catch (SQLException sqlException){
             throw handler.translate(sqlException);
         }
     }
 
-    public void saveVaultMetaData(Connection connection,String email, RegistrationDetails registrationDetails) throws SQLException{
+    public void saveVaultMetaData(Connection connection, RegistrationDetails registrationDetails) throws SQLException{
         vaultRepo.saveUser(connection, registrationDetails);
         connection.commit();
     }
 
-    public void logInUser(LogInRequest logInRequest){
-        if (!EmailValidatorUtil.isValidEmail(logInRequest.getEmail())) {
-            throw new InvalidEmailException("Enter valid email address");
-        }
+    public void logInUser(byte[] masterPassword){
         try (Connection connection = DatabaseConfig.getConnection()) {
-            LogInVerificationDetails logInVerificationDetails = vaultRepo.fetchLogInVerificationDetails(connection, logInRequest.getEmail());
+            LogInVerificationDetails logInVerificationDetails = vaultRepo.fetchLogInVerificationDetails(connection);
             if (logInVerificationDetails == null) {
-                throw new InvalidCredentialsException("Email or password is invalid.");
+                throw new InternalServerError("Something went wrong");
             }
-            boolean isUserVerified = verifyLogInCredentials(connection, logInVerificationDetails, logInRequest.getPassword());
+            boolean isUserVerified = verifyLogInCredentials(connection, logInVerificationDetails, masterPassword);
             connection.commit();
             if (!isUserVerified) {
-                throw new InvalidCredentialsException("Email or password is invalid.");
+                throw new InvalidCredentialsException("Invalid master password, try again");
             }
-            loadDataKey(logInRequest.getPassword(), connection);
+            loadDataKey(masterPassword, connection);
         }catch (SQLException sqlException){
             throw handler.translate(sqlException);
         }

@@ -2,9 +2,10 @@ package com.passwordmanager.state;
 
 import com.passwordmanager.Context;
 import com.passwordmanager.ForgetPasswordSession;
+import com.passwordmanager.exceptions.ExitCommandException;
+import com.passwordmanager.exceptions.InvalidCredentialsException;
 import com.passwordmanager.usercredentials.ConsoleFormatter;
 import com.passwordmanager.vaultmetadata.VaultService;
-
 import java.util.Arrays;
 
 public class ForgetPassState implements State{
@@ -50,14 +51,23 @@ public class ForgetPassState implements State{
         while(true) {
             System.out.print("New Password: ");
             byte[] newPass = context.getTerminal().readPasswordBytes();
+            if(Arrays.equals(newPass,":exit".getBytes())){
+                throw new ExitCommandException();
+            }
             System.out.print("Confirm Password: ");
             byte[] confirmPass = context.getTerminal().readPasswordBytes();
-            if(Arrays.equals(newPass,confirmPass)){
-                Arrays.fill(confirmPass,(byte)0);
-                return newPass;
-            }else{
-                System.out.println("Password didn't match");
-            }
+            checkPassword(newPass, confirmPass);
+            Arrays.fill(confirmPass, (byte)0);
+            return newPass;
+        }
+    }
+
+    private void checkPassword(byte[] password1, byte[] password2){
+        if(!Arrays.equals(password1, password2)){
+            throw new InvalidCredentialsException("Password didn't match. Try again");
+        }
+        if (password1[0] == ':'){
+            throw new InvalidCredentialsException("Master password shouldn't be start with ':'");
         }
     }
 }

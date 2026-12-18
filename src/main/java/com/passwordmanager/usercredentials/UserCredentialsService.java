@@ -103,10 +103,10 @@ public class UserCredentialsService {
                 credentialResponse.setUsername(request.getUsername());
             }
             if(request.getEmail()!=null){
-                credentialResponse.setEmail(validateEmail(request.getEmail()));
+                credentialResponse.setEmail(request.getEmail());
             }
             if(request.getWebsite()!=null){
-                credentialResponse.setWebsite(credentialResponse.getWebsite());
+                credentialResponse.setWebsite(request.getWebsite());
             }
             if(request.getKeyword()!=null){
                 credentialResponse.setKeyword(request.getKeyword());

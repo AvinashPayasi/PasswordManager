@@ -1,11 +1,8 @@
 package com.passwordmanager.state;
 
 import com.passwordmanager.Context;
-import com.passwordmanager.Style;
-import com.passwordmanager.dto.LogInRequest;
-import com.passwordmanager.state.session.HomeState;
-import com.passwordmanager.usercredentials.UserCredentialsService;
 import com.passwordmanager.vaultmetadata.VaultService;
+import java.nio.charset.StandardCharsets;
 
 public class LogInState implements State{
 
@@ -23,14 +20,22 @@ public class LogInState implements State{
 
     public States interactiveMenu(){
         System.out.println("----< Log In >----------------------");
-        System.out.print("Email: ");
-        String email= context.getInputUtil().readLine();
-        if(email.equals(":recover")){
-            return States.FORGET;
+        System.out.println("Enter master password: ");
+        System.out.print("> ");
+        byte[] inputValue = context.getTerminal().readPasswordBytes();
+        if(inputValue[0] == ':'){
+            switch (new String(inputValue, StandardCharsets.UTF_8)){
+                case ":recover":
+                    return States.FORGET;
+                case ":exit":
+                    return States.EXIT;
+                default:
+                    System.out.println("Invalid command");
+                    return States.LOGIN;
+            }
+        }else {
+            vaultService.logInUser(inputValue);
         }
-        System.out.print("Password: ");
-        byte[] password=context.getTerminal().readPasswordBytes();
-        vaultService.logInUser(new LogInRequest(email, password));
         return States.HOME;
     }
 
