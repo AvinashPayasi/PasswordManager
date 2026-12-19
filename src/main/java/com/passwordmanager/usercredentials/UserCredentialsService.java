@@ -87,7 +87,7 @@ public class UserCredentialsService {
         }
     }
 
-    public void editCredential(EditCredentialRequest request, UUID credentialID){
+    public void editCredential(MetaDataBlock request, byte[] password, UUID credentialID){
         try(Connection connection= DatabaseConfig.getConnection()){
             CredentialResponse credentialResponse = fetchUserCredential(credentialID);
             if(request.getUsername()!=null){
@@ -110,8 +110,7 @@ public class UserCredentialsService {
             String encryptedMetaData = cryptoService.encryptDataV2(credentialID, context.getCurrentUser().getDataKey(), serializedMetaData, Column.META_DATA_BLOCK);
             String encryptedActivityData = cryptoService.encryptDataV2(credentialID, context.getCurrentUser().getDataKey(), serializedActivityData, Column.ACTIVITY_BLOCK);
 
-            if(request.getPassword() != null){
-                byte[] password = request.getPassword();
+            if(password != null){
                 String encryptedPassword = cryptoService.encryptDataV2(credentialID, context.getCurrentUser().getDataKey(), password, Column.ENCRYPTED_PASSWORD_BLOCK);
                 userCredentialsRepo.updateCredential(connection, encryptedMetaData, encryptedActivityData, encryptedPassword, credentialID);
             }else {

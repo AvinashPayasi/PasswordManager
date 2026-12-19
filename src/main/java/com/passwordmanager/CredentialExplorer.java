@@ -1,13 +1,12 @@
 package com.passwordmanager;
 
+import com.passwordmanager.DataBlock.MetaDataBlock;
 import com.passwordmanager.dto.CredentialResponse;
 import com.passwordmanager.dto.CredentialSummary;
-import com.passwordmanager.dto.EditCredentialRequest;
 import com.passwordmanager.exceptions.BackCommandException;
 import com.passwordmanager.exceptions.InvalidEmailException;
 import com.passwordmanager.usercredentials.ConsoleFormatter;
 import com.passwordmanager.usercredentials.UserCredentialsService;
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
@@ -133,14 +132,15 @@ public class CredentialExplorer {
             String keyword = skippableInput();
             System.out.print("Edit password(y/N): ");
             String editPassword = context.getInputUtil().readLine();
-            EditCredentialRequest request;
+            MetaDataBlock request;
             if (editPassword.equalsIgnoreCase("y")) {
                 byte[] password = readPassword();
-                request = new EditCredentialRequest(website, username, email, password, keyword);
+                request = new MetaDataBlock(username, email, keyword, website);
+                userCredentialsService.editCredential(request, password ,credentialSession.getCurrentCredentialID());
             } else {
-                request = new EditCredentialRequest(website, username, email, null, keyword);
+                request = new MetaDataBlock(username, email, keyword, website);
+                userCredentialsService.editCredential(request, null ,credentialSession.getCurrentCredentialID());
             }
-            userCredentialsService.editCredential(request, credentialSession.getCurrentCredentialID());
             System.out.println("Credentials updated successfully");
             refreshList();
         }catch (BackCommandException backCommandException){
