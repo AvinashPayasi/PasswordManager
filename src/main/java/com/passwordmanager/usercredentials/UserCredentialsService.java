@@ -8,7 +8,6 @@ import com.passwordmanager.cryptography.Column;
 import com.passwordmanager.cryptography.CryptoService;
 import com.passwordmanager.dto.*;
 import com.passwordmanager.exceptions.CredentialNotFoundException;
-import com.passwordmanager.exceptions.InvalidEmailException;
 import com.passwordmanager.exceptions.translator.SQLExceptionTranslator;
 import com.passwordmanager.dto.CredentialBlock;
 import java.sql.Connection;
@@ -53,14 +52,6 @@ public class UserCredentialsService {
                 return null;
         }
         return username1;
-    }
-
-    private String validateEmail(String email){
-        String email1=email.trim().toLowerCase();
-        if(!EmailValidatorUtil.isValidEmail(email1)){
-            throw new InvalidEmailException("Enter valid email address");
-        }
-        return email1;
     }
 
     public List<CredentialSummary> fetchCredentialList(String searchValue){
