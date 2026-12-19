@@ -3,16 +3,11 @@ package com.passwordmanager;
 public class Context {
 
     private final InputUtil inputUtil=new InputUtil();
-    private final Terminal terminal=new Terminal();
     private Session session;
     private ForgetPasswordSession forgetPasswordSession;
 
     public InputUtil getInputUtil(){
         return inputUtil;
-    }
-
-    public Terminal getTerminal(){
-        return terminal;
     }
 
     public void setCurrentUser(Session session){

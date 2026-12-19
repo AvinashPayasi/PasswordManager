@@ -42,7 +42,7 @@ public class ConsoleFormatter {
         System.out.println();
     }
 
-    public static void formatCredentialWithPassword(CredentialResponse credentialResponse, byte[] password, Terminal terminal){
+    public static void formatCredentialWithPassword(CredentialResponse credentialResponse, byte[] password){
         System.out.println("\033[?1049h");
         System.out.println("--"+ credentialResponse.getWebsite()+"--------------------------");
         System.out.print("Username: ");
@@ -52,7 +52,7 @@ public class ConsoleFormatter {
         System.out.println();
         System.out.println("Email: "+ credentialResponse.getEmail());
         System.out.println("Keyword: "+ credentialResponse.getKeyword());
-        terminal.displayPassword(password);
+        displayPassword(password);
         System.out.println("Created: "+dateTimeFormatter.format(credentialResponse.getCreatedAt()));
         System.out.print("Updated: ");
         if(credentialResponse.getLastUpdated()!=null){
@@ -88,5 +88,13 @@ public class ConsoleFormatter {
                 Recovery Key.
                 
                 """);
+    }
+
+    private static void displayPassword(byte[] password){
+        System.out.print("Password: ");
+        for(byte x:password) {
+            System.out.print((char)x);
+        }
+        System.out.println();
     }
 }

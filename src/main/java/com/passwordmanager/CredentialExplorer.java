@@ -115,7 +115,7 @@ public class CredentialExplorer {
 
     private void revealPassword() {
         byte[] password = userCredentialsService.fetchPassword(credentialSession.getCurrentCredentialID());
-        ConsoleFormatter.formatCredentialWithPassword(credentialSession.getCredential(), password, context.getTerminal());
+        ConsoleFormatter.formatCredentialWithPassword(credentialSession.getCredential(), password);
         Arrays.fill(password, (byte) 0);
         context.getInputUtil().waitForEnter();
     }
@@ -154,9 +154,9 @@ public class CredentialExplorer {
     private byte[] readPassword() {
         while (true) {
             System.out.print("New password: ");
-            byte[] password = context.getTerminal().readPasswordBytes();
+            byte[] password = context.getInputUtil().readPassword();
             System.out.print("Confirm password: ");
-            byte[] password1 = context.getTerminal().readPasswordBytes();
+            byte[] password1 = context.getInputUtil().readPassword();
             if (Arrays.equals(password1, password)) {
                 return password;
             } else {

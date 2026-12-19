@@ -42,4 +42,20 @@ public class MetaDataBlock{
     public String getWebsite() {
         return website;
     }
+
+    private void setUsername(){
+
+    }
+
+    private void setEmail(){
+
+    }
+
+    private void setKeyword(){
+
+    }
+
+    private void setWebsite(){
+
+    }
 }

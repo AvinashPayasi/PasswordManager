@@ -43,19 +43,16 @@ public class ForgetPassState implements State{
 
     private String getDisplayKey(){
         System.out.print("Recovery Key: ");
-        String displayKey= context.getInputUtil().readLine();
+        String displayKey= context.getInputUtil().readRecoveryKey();
         return displayKey;
     }
 
     private byte[] getNewPassword() {
         while(true) {
             System.out.print("New Password: ");
-            byte[] newPass = context.getTerminal().readPasswordBytes();
-            if(Arrays.equals(newPass,":exit".getBytes())){
-                throw new ExitCommandException();
-            }
+            byte[] newPass = context.getInputUtil().readPassword();
             System.out.print("Confirm Password: ");
-            byte[] confirmPass = context.getTerminal().readPasswordBytes();
+            byte[] confirmPass = context.getInputUtil().readPassword();
             checkPassword(newPass, confirmPass);
             Arrays.fill(confirmPass, (byte)0);
             return newPass;
@@ -65,9 +62,6 @@ public class ForgetPassState implements State{
     private void checkPassword(byte[] password1, byte[] password2){
         if(!Arrays.equals(password1, password2)){
             throw new InvalidCredentialsException("Password didn't match. Try again");
-        }
-        if (password1[0] == ':'){
-            throw new InvalidCredentialsException("Master password shouldn't be start with ':'");
         }
     }
 }

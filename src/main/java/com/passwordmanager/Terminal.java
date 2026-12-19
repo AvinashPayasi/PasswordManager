@@ -21,7 +21,7 @@ public class Terminal {
         return toBytes(pass);
     }
 
-    public byte[] toBytes(char[] arr){
+    private byte[] toBytes(char[] arr){
         byte[] result=new byte[arr.length];
         for(int i=0;i<arr.length;i++){
             result[i]=(byte)arr[i];
@@ -30,12 +30,12 @@ public class Terminal {
         return result;
     }
 
-    public void displayPassword(byte[] password)  {
+   /* public void displayPassword(byte[] password)  {
         System.out.print("Password: ");
         for(byte x:password) {
             System.out.print((char)x);
         }
         System.out.println();
-    }
+    }*/
 
 }

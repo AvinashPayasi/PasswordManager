@@ -25,12 +25,12 @@ public class RegisterState implements State{
     private States interactiveMenu(){
         System.out.println("----< Register >--------------------");
         System.out.print("Enter Master Password: ");
-        byte[] password1 =context.getTerminal().readPasswordBytes();
+        byte[] password1 =context.getInputUtil().readPassword();
         if(Arrays.equals(password1,":exit".getBytes())){
                 throw new ExitCommandException();
         }
         System.out.print("Confirm Master Password: ");
-        byte[] password2 =context.getTerminal().readPasswordBytes();
+        byte[] password2 =context.getInputUtil().readPassword();
         if(Arrays.equals(password2,":exit".getBytes())){
                 throw new ExitCommandException();
         }
@@ -46,9 +46,6 @@ public class RegisterState implements State{
     private void checkPassword(byte[] password1, byte[] password2){
         if(!Arrays.equals(password1, password2)){
             throw new InvalidCredentialsException("Password didn't match. Try again");
-        }
-        if (password1[0] == ':'){
-            throw new InvalidCredentialsException("Master password shouldn't be start with ':'");
         }
     }
 }

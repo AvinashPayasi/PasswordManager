@@ -4,7 +4,6 @@ import com.passwordmanager.state.ExitState;
 import com.passwordmanager.state.State;
 import com.passwordmanager.exceptions.*;
 import com.passwordmanager.state.StateFactory;
-
 import java.io.IOException;
 import java.nio.file.NotDirectoryException;
 import java.sql.SQLException;
@@ -135,11 +134,15 @@ public class PasswordManagerApp {
                 currentState=stateFactory.getLogInState();
                 context.deleteForgetPasswordSession();
                 System.out.println(invalidRecoveryKeyException.getMessage());
-            } catch (EmailNotFoundException emailNotFoundException){
-                previousState=stateFactory.getLogInState();
-                currentState=stateFactory.getLogInState();
-                context.deleteForgetPasswordSession();
-                System.out.println(emailNotFoundException.getMessage());
+            }  catch (RecoverAccountException recoverAccountException){
+                if(currentState.equals(stateFactory.getLogInState())){
+                    currentState = stateFactory.getForgetPassState();
+                    previousState = stateFactory.getLogInState();
+                }else{
+                    System.out.println(":recover command is not valid here");
+                }
+            } catch (InvalidCommandException invalidCommandException) {
+                System.out.println(invalidCommandException.getMessage());
             }
         }
     }

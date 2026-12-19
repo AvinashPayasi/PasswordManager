@@ -14,7 +14,7 @@ import com.passwordmanager.vaultmetadata.VaultRepo;
 import com.passwordmanager.vaultmetadata.VaultService;
 
 public class Main {
-    public static void main(String[] args) throws SQLException {
+    public static void main(String[] args) {
 
         Context context = new Context();
         VaultRepo vaultRepo = new VaultRepo();
